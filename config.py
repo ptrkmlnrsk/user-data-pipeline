@@ -1,7 +1,15 @@
-import os
+from functools import lru_cache
 
-from dotenv import load_dotenv
+from pydantic import Field, PostgresDsn
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
 
-CONNECTION_STRING = os.getenv("DATABASE_URL")
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    pg_dsn: PostgresDsn = Field(validation_alias="DATABASE_URL")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    print("Creating settings")
+    return Settings()
