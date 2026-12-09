@@ -3,8 +3,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from user_data_pipeline.models.post_response import PostResponse
-from user_data_pipeline.models.user_response import Geo, UserResponse
+from user_data_pipeline.models.post import PostResponse
+from user_data_pipeline.models.user import Geo, UserResponse
 from user_data_pipeline.validation.validators import validate_posts, validate_users
 
 
