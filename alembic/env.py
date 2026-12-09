@@ -4,12 +4,13 @@ from sqlalchemy import create_engine, pool
 
 import db.models.core  # noqa F401
 from alembic import context
-from config import CONNECTION_STRING
+from config import get_settings
 from db.base import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+settings = get_settings()
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -42,7 +43,7 @@ def run_migrations_offline() -> None:
     """
     # url = config.get_main_option("sqlalchemy.url")
 
-    url = CONNECTION_STRING
+    url = settings.database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -62,7 +63,7 @@ def run_migrations_online() -> None:
 
     """
     connectable = create_engine(
-        url=CONNECTION_STRING,
+        url=settings.database_url,
         poolclass=pool.NullPool,
     )
 
