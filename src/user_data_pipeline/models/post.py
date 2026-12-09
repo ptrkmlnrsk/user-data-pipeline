@@ -1,8 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class PostResponse(BaseModel):
-    id: int = Field(strict=True)
-    # strict tu nie potrzebny bo moze automatycznie przekonwertować
+    user_id: int
+    id: int
     title: str
     body: str

@@ -16,7 +16,7 @@ class Address(BaseModel):
 
 class Company(BaseModel):
     name: str
-    catch_phrase: str
+    catch_phrase: str = Field(validation_alias="cathPhrase")
     bs: str
 
 
