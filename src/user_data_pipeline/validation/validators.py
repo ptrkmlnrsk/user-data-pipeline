@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 
-from user_data_pipeline.models.post_response import PostResponse
-from user_data_pipeline.models.user_response import UserResponse
+from user_data_pipeline.models.post import PostResponse
+from user_data_pipeline.models.user import UserResponse
 
 user_adapter = TypeAdapter(list[UserResponse])
 post_adapter = TypeAdapter(list[PostResponse])
