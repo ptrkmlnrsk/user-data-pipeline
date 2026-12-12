@@ -3,9 +3,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from user_data_pipeline.models.post import PostResponse
-from user_data_pipeline.models.user import Geo, UserResponse
-from user_data_pipeline.validation.validators import validate_posts, validate_users
+from models.post import PostResponse
+from models.user import Geo, UserResponse
+from validation.validators import validate_posts, validate_users
 
 
 @pytest.mark.parametrize(

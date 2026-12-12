@@ -3,8 +3,8 @@ from unittest.mock import Mock, patch
 import pytest
 import requests
 
-from user_data_pipeline.data_access.api_client import JSONPlaceholderClient
-from user_data_pipeline.data_access.exceptions import APIRequestError
+from data_access.api_client import JSONPlaceholderClient
+from data_access.exceptions import APIRequestError
 
 
 class FakeResponse:
