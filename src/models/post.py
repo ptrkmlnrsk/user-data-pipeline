@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 
 class PostResponse(BaseModel):
-    user_id: int
+    userId: int
     id: int
     title: str
     body: str

@@ -1,7 +1,10 @@
 import logging
 
 from data_access.api_client import JSONPlaceholderClient
-from validation.validators import validate_posts, validate_users
+from loaders.load_to_db import DatabaseLoader
+from models.post import PostResponse
+from models.user import UserResponse
+from validation.validators import validate_data
 
 logger = logging.getLogger(__name__)
 
@@ -17,12 +20,15 @@ def run_pipeline():
     posts_raw = client.get_posts()
 
     logger.info("Validate users data")
-    validate_users(users_raw)
+    valid_users, invalid_users = validate_data(users_raw, PostResponse)
 
     logger.info("Validate posts data")
-    validate_posts(posts_raw)
+    valid_posts, invalid_posts = validate_data(posts_raw, UserResponse)
 
-    # zapis surówki do bazy
-    # save_to_database()
+    logger.info("Split valid data from invalid data")
+    valid_data = (valid_users, valid_posts)
+    invalid_data = (invalid_users, invalid_posts)
 
-    # tutaj dopier user i posts powinno wejsc do pydantica
+    logger.info("Saving raw data to database")
+    DatabaseLoader.load_raw_valid_data_to_database(valid_data)
+    DatabaseLoader.load_raw_invalid_data_to_database(invalid_data)
