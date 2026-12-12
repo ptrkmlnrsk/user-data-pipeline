@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from models.post import PostResponse
 from models.user import Geo, UserResponse
-from validation.validators import validate_posts, validate_users
+from validation.validators import validate_data
 
 
 @pytest.mark.parametrize(
@@ -36,9 +36,9 @@ def test_geo_invalid_lat_greater_than():
     assert errors[0]["type"] == ("less_than_equal")
 
 
-def test_accept_coordinates_as_strings(valid_user_data: dict[str, Any]):
-    users_raw = [valid_user_data]
-    validation_result = validate_users(users_raw=users_raw)
+def test_accept_coordinates_as_strings(valid_data: dict[str, Any]):
+    users_raw = [valid_data]
+    validation_result = validate_data(users_raw=users_raw)
 
     assert validation_result[0].address.geo.lat == -37.3159
     assert validation_result[0].address.geo.lng == 81.1496
@@ -51,7 +51,7 @@ def test_reject_user_id_as_string(valid_user_data: dict[str, Any]):
     users_raw = [valid_user_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_users(users_raw=users_raw)
+        validate_data(users_raw=users_raw)
 
     errors = exc_info.value.errors()
 
@@ -61,7 +61,7 @@ def test_reject_user_id_as_string(valid_user_data: dict[str, Any]):
 def test_validate_users_data(valid_user_data: dict[str, Any]):  # test integracyjny
     users_raw = [valid_user_data]
 
-    result = validate_users(users_raw)
+    result = validate_data(raw_data=users_raw, data_model=UserResponse)
 
     assert len(result) == 1
     assert isinstance(result[0], UserResponse)
@@ -73,16 +73,16 @@ def test_validate_incomplete_users_data(valid_user_data: dict[str, Any]):
     users_raw = [valid_user_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_users(users_raw)
+        validate_data(users_raw)
 
     errors = exc_info.value.errors()
 
     assert errors[0]["loc"] == (0, "address")
 
 
-def test_validate_posts(valid_post_data: dict[str, Any]) -> None:
+def test_validate_posts_data(valid_post_data: dict[str, Any]) -> None:
     posts_raw = [valid_post_data]
-    validation_result = validate_posts(posts_raw=posts_raw)
+    validation_result = validate_data(raw_data=posts_raw, data_model=PostResponse)
 
     assert len(validation_result) == 1
     assert isinstance(validation_result[0], PostResponse)
@@ -94,7 +94,7 @@ def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
     posts_raw = [valid_post_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_posts(posts_raw)
+        validate_data(posts_raw)
 
     errors = exc_info.value.errors()
 
@@ -107,9 +107,28 @@ def test_reject_post_id_as_string(valid_post_data: dict[str, Any]):
     posts_raw = [valid_post_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_posts(posts_raw)
+        validate_data(posts_raw)
 
     errors = exc_info.value.errors()
 
     assert errors[0]["loc"] == (0, "id")
     assert errors[0]["type"] == "int_type"
+
+
+def test_validate_data(valid_post_data, invalid_post_data):
+    raw_data = [valid_post_data, invalid_post_data]
+
+    valid_data, invalid_data = validate_data(raw_data=raw_data, data_model=PostResponse)
+
+    assert isinstance(valid_data, list)
+    assert isinstance(invalid_data, list)
+    assert len(valid_data) > 0
+    assert len(invalid_data) == 1
+
+    errors = invalid_data[0]["errors"]
+    assert len(errors) == 2
+
+    assert {(error["loc"], error["type"]) for error in errors} == {
+        (("title",), "string_type"),
+        (("body",), "string_type"),
+    }

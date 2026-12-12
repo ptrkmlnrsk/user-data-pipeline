@@ -41,6 +41,16 @@ def valid_post_data() -> dict[str, Any]:
     }
 
 
+@pytest.fixture(autouse=False)
+def invalid_post_data() -> dict[str, Any]:
+    return {
+        "userId": "1",
+        "id": 1,
+        "title": 5,
+        "body": {},
+    }
+
+
 # pytest hooks
 def pytest_runtest_setup(item):
     print(f"Preparing test {item.name}")
