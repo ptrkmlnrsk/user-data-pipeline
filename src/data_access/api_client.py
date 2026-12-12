@@ -1,6 +1,6 @@
 import requests
 
-from user_data_pipeline.data_access.exceptions import APIRequestError
+from data_access.exceptions import APIRequestError
 
 # from user_data_pipeline.models.response import User
 

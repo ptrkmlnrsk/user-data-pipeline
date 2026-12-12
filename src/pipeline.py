@@ -1,7 +1,7 @@
 import logging
 
-from user_data_pipeline.data_access.api_client import JSONPlaceholderClient
-from user_data_pipeline.validation.validators import validate_posts, validate_users
+from data_access.api_client import JSONPlaceholderClient
+from validation.validators import validate_posts, validate_users
 
 logger = logging.getLogger(__name__)
 

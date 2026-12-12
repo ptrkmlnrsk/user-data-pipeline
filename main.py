@@ -1,6 +1,6 @@
 import logging
 
-from src.user_data_pipeline.pipeline import run_pipeline
+from pipeline import run_pipeline
 
 
 def main():
