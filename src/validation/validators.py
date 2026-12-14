@@ -4,7 +4,7 @@ from models.post import PostResponse
 from models.user import UserResponse
 
 
-def validate_data(
+def split_valid_and_invalid_data(
     raw_data: list[dict], data_model: PostResponse | UserResponse
 ) -> tuple:
     valid_data = []
