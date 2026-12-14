@@ -33,12 +33,20 @@ def valid_user_data() -> dict[str, Any]:
 
 @pytest.fixture(autouse=False)
 def valid_post_data() -> dict[str, Any]:
-    return {
-        "userId": 1,
-        "id": 1,
-        "title": "Egroeg Aggin Dyolf",
-        "body": "Invictus exerum ab intio",
-    }
+    return [
+        {
+            "userId": 1,
+            "id": 1,
+            "title": "Egroeg Aggin Dyolf",
+            "body": "Invictus exerum ab intio",
+        },
+        {
+            "userId": 1,
+            "id": 2,
+            "title": "qui est esse",
+            "body": "est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla",
+        },
+    ]
 
 
 @pytest.fixture(autouse=False)

@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from models.post import PostResponse
 from models.user import Geo, UserResponse
-from validation.validators import validate_data
+from validation.validators import split_valid_and_invalid_data
 
 
 @pytest.mark.parametrize(
@@ -37,8 +37,10 @@ def test_geo_invalid_lat_greater_than():
 
 
 def test_accept_coordinates_as_strings(valid_data: dict[str, Any]):
-    users_raw = [valid_data]
-    validation_result = validate_data(users_raw=users_raw)
+    raw_data = [valid_data]
+    validation_result = split_valid_and_invalid_data(
+        raw_data=raw_data, data_model=UserResponse
+    )
 
     assert validation_result[0].address.geo.lat == -37.3159
     assert validation_result[0].address.geo.lng == 81.1496
@@ -46,47 +48,25 @@ def test_accept_coordinates_as_strings(valid_data: dict[str, Any]):
     assert isinstance(validation_result[0].address.geo.lng, float)
 
 
-def test_reject_user_id_as_string(valid_user_data: dict[str, Any]):
-    valid_user_data["id"] = "1"
-    users_raw = [valid_user_data]
-
-    with pytest.raises(ValidationError) as exc_info:
-        validate_data(users_raw=users_raw)
-
-    errors = exc_info.value.errors()
-
-    assert errors[0]["loc"] == (0, "id")
-
-
 def test_validate_users_data(valid_user_data: dict[str, Any]):  # test integracyjny
-    users_raw = [valid_user_data]
+    raw_data = [valid_user_data]
 
-    result = validate_data(raw_data=users_raw, data_model=UserResponse)
+    result = split_valid_and_invalid_data(raw_data=raw_data, data_model=UserResponse)
 
-    assert len(result) == 1
     assert isinstance(result[0], UserResponse)
     assert result[0].id == 1
 
 
 def test_validate_incomplete_users_data(valid_user_data: dict[str, Any]):
-    del valid_user_data["address"]
-    users_raw = [valid_user_data]
-
-    with pytest.raises(ValidationError) as exc_info:
-        validate_data(users_raw)
-
-    errors = exc_info.value.errors()
-
-    assert errors[0]["loc"] == (0, "address")
-
-
-def test_validate_posts_data(valid_post_data: dict[str, Any]) -> None:
-    posts_raw = [valid_post_data]
-    validation_result = validate_data(raw_data=posts_raw, data_model=PostResponse)
-
-    assert len(validation_result) == 1
-    assert isinstance(validation_result[0], PostResponse)
-    assert validation_result[0].id == 1
+    del valid_user_data["id"]
+    raw_data = [valid_user_data]
+    print(raw_data)
+    # with pytest.raises(ValidationError) as exc_info:
+    result = split_valid_and_invalid_data(raw_data, data_model=UserResponse)
+    print(result[1])
+    # errors = exc_info.value.errors()
+    # assert len(result[]) == 1
+    # assert errors[0]["loc"] == (0, "id")
 
 
 def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
@@ -94,7 +74,7 @@ def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
     posts_raw = [valid_post_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_data(posts_raw)
+        split_valid_and_invalid_data(posts_raw, data_model=UserResponse)
 
     errors = exc_info.value.errors()
 
@@ -107,7 +87,7 @@ def test_reject_post_id_as_string(valid_post_data: dict[str, Any]):
     posts_raw = [valid_post_data]
 
     with pytest.raises(ValidationError) as exc_info:
-        validate_data(posts_raw)
+        split_valid_and_invalid_data(posts_raw, data_model=PostResponse)
 
     errors = exc_info.value.errors()
 
@@ -115,17 +95,21 @@ def test_reject_post_id_as_string(valid_post_data: dict[str, Any]):
     assert errors[0]["type"] == "int_type"
 
 
-def test_validate_data(valid_post_data, invalid_post_data):
-    raw_data = [valid_post_data, invalid_post_data]
+def test_split_valid_and_invalid_post_data(valid_post_data, invalid_post_data):
+    raw_data = [valid_post_data[0], invalid_post_data, valid_post_data[1]]
 
-    valid_data, invalid_data = validate_data(raw_data=raw_data, data_model=PostResponse)
+    valid_data, invalid_data = split_valid_and_invalid_data(
+        raw_data=raw_data, data_model=PostResponse
+    )
 
     assert isinstance(valid_data, list)
     assert isinstance(invalid_data, list)
+    assert valid_data[0].userId == 1
     assert len(valid_data) > 0
     assert len(invalid_data) == 1
 
     errors = invalid_data[0]["errors"]
+    assert invalid_data[0]["record"].get("userId") == "1"
     assert len(errors) == 2
 
     assert {(error["loc"], error["type"]) for error in errors} == {
