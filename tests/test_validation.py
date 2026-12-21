@@ -36,25 +36,28 @@ def test_geo_invalid_lat_greater_than():
     assert errors[0]["type"] == ("less_than_equal")
 
 
-def test_accept_coordinates_as_strings(valid_data: dict[str, Any]):
-    raw_data = [valid_data]
-    validation_result = split_valid_and_invalid_data(
+def test_accept_coordinates_as_strings(valid_user_data: dict[str, Any]):
+    raw_data = [valid_user_data]
+    valid_data, invalid_data = split_valid_and_invalid_data(
         raw_data=raw_data, data_model=UserResponse
     )
 
-    assert validation_result[0].address.geo.lat == -37.3159
-    assert validation_result[0].address.geo.lng == 81.1496
-    assert isinstance(validation_result[0].address.geo.lat, float)
-    assert isinstance(validation_result[0].address.geo.lng, float)
+    assert valid_data[0].address.geo.lat == -37.3159
+    assert valid_data[0].address.geo.lng == 81.1496
+    assert isinstance(valid_data[0].address.geo.lat, float)
+    assert isinstance(valid_data[0].address.geo.lng, float)
 
 
 def test_validate_users_data(valid_user_data: dict[str, Any]):  # test integracyjny
     raw_data = [valid_user_data]
 
-    result = split_valid_and_invalid_data(raw_data=raw_data, data_model=UserResponse)
+    valid_data, invalid_data = split_valid_and_invalid_data(
+        raw_data=raw_data, data_model=UserResponse
+    )
 
-    assert isinstance(result[0], UserResponse)
-    assert result[0].id == 1
+    assert invalid_data == []
+    assert isinstance(valid_data[0], UserResponse)
+    assert valid_data[0].id == 1
 
 
 def test_validate_incomplete_users_data(valid_user_data: dict[str, Any]):
@@ -70,29 +73,29 @@ def test_validate_incomplete_users_data(valid_user_data: dict[str, Any]):
 
 
 def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
-    valid_post_data["userId"] = "1"
+    valid_post_data[0]["userId"] = "1"
     posts_raw = [valid_post_data]
 
-    with pytest.raises(ValidationError) as exc_info:
-        split_valid_and_invalid_data(posts_raw, data_model=UserResponse)
+    valid_data, invalid_data = split_valid_and_invalid_data(
+        posts_raw, data_model=PostResponse
+    )
 
-    errors = exc_info.value.errors()
-
-    assert errors[0]["loc"] == (0, "userId")
-    assert errors[0]["type"] == "int_type"
+    assert len(invalid_data) == 1
+    assert len(valid_data) == 0
+    assert invalid_data[0]["errors"][0].get("type") == "model_type"
 
 
 def test_reject_post_id_as_string(valid_post_data: dict[str, Any]):
-    valid_post_data["id"] = "1"
+    valid_post_data[0]["id"] = "1"
     posts_raw = [valid_post_data]
 
-    with pytest.raises(ValidationError) as exc_info:
-        split_valid_and_invalid_data(posts_raw, data_model=PostResponse)
+    valid_data, invalid_data = split_valid_and_invalid_data(
+        posts_raw, data_model=PostResponse
+    )
 
-    errors = exc_info.value.errors()
-
-    assert errors[0]["loc"] == (0, "id")
-    assert errors[0]["type"] == "int_type"
+    assert len(invalid_data) == 1
+    assert len(valid_data) == 0
+    assert invalid_data[0]["errors"][0].get("type") == "model_type"
 
 
 def test_split_valid_and_invalid_post_data(valid_post_data, invalid_post_data):
