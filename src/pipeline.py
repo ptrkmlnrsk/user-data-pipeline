@@ -4,7 +4,7 @@ from data_access.api_client import JSONPlaceholderClient
 from loaders.load_to_db import DatabaseLoader
 from models.post import PostResponse
 from models.user import UserResponse
-from validation.validators import validate_data
+from validation.validators import split_valid_and_invalid_data
 
 logger = logging.getLogger(__name__)
 
@@ -20,10 +20,10 @@ def run_pipeline():
     posts_raw = client.get_posts()
 
     logger.info("Validate users data")
-    valid_users, invalid_users = validate_data(users_raw, PostResponse)
+    valid_users, invalid_users = split_valid_and_invalid_data(users_raw, UserResponse)
 
     logger.info("Validate posts data")
-    valid_posts, invalid_posts = validate_data(posts_raw, UserResponse)
+    valid_posts, invalid_posts = split_valid_and_invalid_data(posts_raw, PostResponse)
 
     logger.info("Split valid data from invalid data")
     valid_data = (valid_users, valid_posts)
