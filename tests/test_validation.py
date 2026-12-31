@@ -72,9 +72,9 @@ def test_validate_incomplete_users_data(valid_user_data: dict[str, Any]):
     # assert errors[0]["loc"] == (0, "id")
 
 
-def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
+def test_reject_post_user_id_as_string(valid_post_data: list[dict[str, Any]]):
     valid_post_data[0]["userId"] = "1"
-    posts_raw = [valid_post_data]
+    posts_raw = valid_post_data
 
     valid_data, invalid_data = split_valid_and_invalid_data(
         posts_raw, data_model=PostResponse
@@ -85,9 +85,9 @@ def test_reject_post_user_id_as_string(valid_post_data: dict[str, Any]):
     assert invalid_data[0]["errors"][0].get("type") == "model_type"
 
 
-def test_reject_post_id_as_string(valid_post_data: dict[str, Any]):
+def test_reject_post_id_as_string(valid_post_data: list[dict[str, Any]]):
     valid_post_data[0]["id"] = "1"
-    posts_raw = [valid_post_data]
+    posts_raw = valid_post_data
 
     valid_data, invalid_data = split_valid_and_invalid_data(
         posts_raw, data_model=PostResponse
@@ -119,3 +119,12 @@ def test_split_valid_and_invalid_post_data(valid_post_data, invalid_post_data):
         (("title",), "string_type"),
         (("body",), "string_type"),
     }
+
+
+def test_normalizes_raw_input(valid_post_data: list[dict[str, Any]]):
+    raw_post = valid_post_data[0]
+    raw_post["title"] = "  Wrong title  "
+    post = PostResponse.model_validate(raw_post)
+
+    assert post.title == "Wrong title"
+    assert raw_post["title"] == "  Wrong title  "

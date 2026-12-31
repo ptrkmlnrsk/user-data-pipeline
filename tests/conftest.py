@@ -32,7 +32,7 @@ def valid_user_data() -> dict[str, Any]:
 
 
 @pytest.fixture(autouse=False)
-def valid_post_data() -> dict[str, Any]:
+def valid_post_data() -> list[dict[str, Any]]:
     return [
         {
             "userId": 1,
