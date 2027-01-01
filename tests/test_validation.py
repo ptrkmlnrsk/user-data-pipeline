@@ -5,7 +5,11 @@ from pydantic import ValidationError
 
 from models.post import PostResponse
 from models.user import Geo, UserResponse
-from validation.validators import split_valid_and_invalid_data
+from validation.validators import (
+    detect_user_duplicates,
+    split_valid_and_invalid_data,
+    transform_data,
+)
 
 
 @pytest.mark.parametrize(
@@ -130,9 +134,24 @@ def test_normalizes_raw_input(valid_post_data: list[dict[str, Any]]):
     assert raw_post["title"] == "  Wrong title  "
 
 
-def test_duplicated_users(valid_user_data: list[dict[str, Any]]):
-    pass
+def test_duplicated_users(duplicated_raw_user_data: list[dict[str, Any]]):
+    # trzeba przekazać modele Pydantica w tym tescie
+    unique_records, duplicated_records = detect_user_duplicates(
+        duplicated_raw_user_data, invalid_data=[]
+    )
+
+    # print(unique_records)
+    print(duplicated_records)
+
+    assert len(unique_records) == 2
+    assert len(duplicated_records) == 1
 
 
-def test_transform_data():
-    pass
+def test_transform_data(duplicated_raw_user_data):
+    valid_users, invalid_users = split_valid_and_invalid_data(
+        duplicated_raw_user_data, UserResponse
+    )
+    unique_records, duplicated_records = transform_data(valid_users, invalid_users)
+
+    assert len(unique_records) == 2
+    assert len(duplicated_records) == 1

@@ -32,7 +32,7 @@ def valid_user_data() -> dict[str, Any]:
 
 
 @pytest.fixture(autouse=False)
-def duplicated_user_data() -> list[dict[str, Any]]:
+def duplicated_raw_user_data() -> list[dict[str, Any]]:
     return [
         {
             "id": 1,
@@ -72,6 +72,26 @@ def duplicated_user_data() -> list[dict[str, Any]]:
                 "name": "Romaguera-Crona",
                 "catchPhrase": "Multi-layered client-server neural-net",
                 "bs": "harness real-time e-markets",
+            },
+        },
+        {
+            "id": 10,
+            "name": "Clementina DuBuque",
+            "username": "Moriah.Stanton",
+            "email": "Rey.Padberg@karina.biz",
+            "address": {
+                "street": "Kattie Turnpike",
+                "suite": "Suite 198",
+                "city": "Lebsackbury",
+                "zipcode": "31428-2261",
+                "geo": {"lat": "-38.2386", "lng": "57.2232"},
+            },
+            "phone": "024-648-3804",
+            "website": "ambrose.net",
+            "company": {
+                "name": "Hoeger LLC",
+                "catchPhrase": "Centralized empowering task-force",
+                "bs": "target end-to-end models",
             },
         },
     ]
