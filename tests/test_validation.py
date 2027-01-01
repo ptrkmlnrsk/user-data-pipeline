@@ -128,3 +128,11 @@ def test_normalizes_raw_input(valid_post_data: list[dict[str, Any]]):
 
     assert post.title == "Wrong title"
     assert raw_post["title"] == "  Wrong title  "
+
+
+def test_duplicated_users(valid_user_data: list[dict[str, Any]]):
+    pass
+
+
+def test_transform_data():
+    pass
