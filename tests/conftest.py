@@ -116,6 +116,24 @@ def valid_post_data() -> list[dict[str, Any]]:
 
 
 @pytest.fixture(autouse=False)
+def duplicated_valid_post_data() -> list[dict[str, Any]]:
+    return [
+        {
+            "userId": 1,
+            "id": 1,
+            "title": "Egroeg Aggin Dyolf",
+            "body": "Invictus exerum ab intio",
+        },
+        {
+            "userId": 1,
+            "id": 1,
+            "title": "Egroeg Aggin Dyolf",
+            "body": "Invictus exerum ab intio",
+        },
+    ]
+
+
+@pytest.fixture(autouse=False)
 def invalid_post_data() -> dict[str, Any]:
     return {
         "userId": "1",

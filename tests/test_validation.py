@@ -151,3 +151,14 @@ def test_transform_data(duplicated_raw_user_data):
 
     assert len(unique_records) == 2
     assert len(duplicated_records) == 1
+
+
+def test_transform_data_rejects_duplicate_posts(duplicated_valid_post_data):
+    _, _, unique_posts, rejected_posts = transform_data(
+        users_raw=[],
+        posts_raw=duplicated_valid_post_data,
+    )
+
+    assert [post.id for post in unique_posts] == [1]
+    assert len(rejected_posts) == 1
+    assert rejected_posts[0]["errors"][0]["type"] == "duplicate_id"
