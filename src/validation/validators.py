@@ -6,13 +6,12 @@ from models.user import UserResponse
 
 def transform_data(users_raw: list[dict[str, Any]], posts_raw: list[dict[str, Any]]):
     valid_users, invalid_users = split_valid_and_invalid_data(users_raw, UserResponse)
-    # valid_posts, invalid_posts = split_valid_and_invalid_data(posts_raw, PostResponse)
+    valid_posts, invalid_posts = split_valid_and_invalid_data(posts_raw, PostResponse)
 
-    unique_records, duplicated_records = detect_user_duplicates(
-        valid_users, invalid_users
-    )
+    unique_users, duplicated_users = detect_data_duplicates(valid_users, invalid_users)
+    unique_posts, duplicated_posts = detect_data_duplicates(valid_posts, invalid_posts)
 
-    return unique_records, duplicated_records
+    return unique_users, duplicated_users, unique_posts, duplicated_posts
 
 
 def split_valid_and_invalid_data(
@@ -30,32 +29,32 @@ def split_valid_and_invalid_data(
     return valid_data, invalid_data
 
 
-def detect_user_duplicates(
-    valid_users: list[UserResponse | PostResponse], invalid_data: list[dict[str, Any]]
+def detect_data_duplicates(
+    valid_data: list[UserResponse | PostResponse], invalid_data: list[dict[str, Any]]
 ) -> tuple:
     detected_ids: set[int] = set()
-    unique_users = []
+    unique_data = []
 
-    for user in valid_users:
-        if user.id in detected_ids:
+    for model in valid_data:
+        if model.id in detected_ids:
             invalid_data.append(
                 {
-                    "record": user,
+                    "record": model,
                     "errors": [
                         {
                             "loc": ("id",),
                             "type": "duplicate_id",
-                            "msg": f"Duplicated ID: {user.id}",
+                            "msg": f"Duplicated ID: {model.id}",
                         }
                     ],
                 }
             )
             continue
 
-        detected_ids.add(user.id)
-        unique_users.append(user)
+        detected_ids.add(model.id)
+        unique_data.append(model)
 
-    return unique_users, invalid_data
+    return unique_data, invalid_data
 
 
 def find_posts_without_user():
