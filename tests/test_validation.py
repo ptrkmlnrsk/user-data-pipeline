@@ -134,24 +134,20 @@ def test_normalizes_raw_input(valid_post_data: list[dict[str, Any]]):
     assert raw_post["title"] == "  Wrong title  "
 
 
-def test_duplicated_users(duplicated_raw_user_data: list[dict[str, Any]]):
-    # trzeba przekazać modele Pydantica w tym tescie
-    unique_records, duplicated_records = detect_user_duplicates(
-        duplicated_raw_user_data, invalid_data=[]
-    )
+def test_detect_duplicated_users(duplicated_raw_user_data: list[dict[str, Any]]):
+    users = [UserResponse.model_validate(row) for row in duplicated_raw_user_data]
 
-    # print(unique_records)
-    print(duplicated_records)
+    unique_users, rejected = detect_user_duplicates(users, invalid_data=[])
 
-    assert len(unique_records) == 2
-    assert len(duplicated_records) == 1
+    assert [user.id for user in unique_users] == [1, 10]
+    assert len(rejected) == 1
+    assert rejected[0]["errors"][0]["type"] == "duplicate_id"
 
 
 def test_transform_data(duplicated_raw_user_data):
-    valid_users, invalid_users = split_valid_and_invalid_data(
-        duplicated_raw_user_data, UserResponse
+    unique_records, duplicated_records = transform_data(
+        users_raw=duplicated_raw_user_data, posts_raw=[]
     )
-    unique_records, duplicated_records = transform_data(valid_users, invalid_users)
 
     assert len(unique_records) == 2
     assert len(duplicated_records) == 1
